@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Clock, BarChart3, Star } from 'lucide-react';
+import { CheckCircle, Clock, BarChart3, Star, Download } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '@/utils/apiClient';
@@ -69,6 +69,37 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
 
   const handleViewEvaluationDetail = (evaluationId: number) => {
     navigate(`/admin/evaluation-view?id=${evaluationId}&userId=${userId}`);
+  };
+
+  const handleExportEvaluations = () => {
+    const headers = ['Mission', 'Date Auto-Eval', 'Date Eval', 'Date Valid.', 'Évaluateur', 'Approbateur', 'Note Auto-Eval', 'Note Eval'];
+    const data = evaluationHistory.map(evaluation => [
+      evaluation.mission || 'N/A',
+      evaluation.date_auto_eval || 'N/A',
+      evaluation.date_eval || 'N/A',
+      evaluation.date_validation || 'N/A',
+      evaluation.evaluateur || 'N/A',
+      evaluation.approbateur || 'N/A',
+      evaluation.note_auto_eval != null ? `${evaluation.note_auto_eval}/5` : 'N/A',
+      evaluation.note_eval != null ? `${evaluation.note_eval}/5` : 'N/A'
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => row.map(cell => 
+        typeof cell === 'string' && (cell.includes(',') || cell.includes('"')) ? `"${cell.replace(/"/g, '""')}"` : cell
+      ).join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `evaluations_detail_${userId}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   if (loading) {
@@ -191,8 +222,18 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
       {/* Tableau des Évaluations */}
       <Card className="shadow-md">
         <CardContent className="p-0">
-          <div className="p-4 border-b">
+          <div className="p-4 border-b flex items-center justify-between">
             <h3 className="text-lg font-semibold">Détail des Évaluations</h3>
+            <Button
+              onClick={handleExportEvaluations}
+              variant="outline"
+              size="sm"
+              disabled={evaluationHistory.length === 0}
+              className="gap-2"
+            >
+              <Download className="h-4 w-4" />
+              Exporter en CSV
+            </Button>
           </div>
           <div className="overflow-x-auto">
             <Table>
