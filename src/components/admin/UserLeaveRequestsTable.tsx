@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Calendar as CalendarComponent } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Eye, Calendar, Edit, CalendarIcon } from 'lucide-react';
+import { Eye, Calendar, Edit, CalendarIcon, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -120,13 +120,52 @@ const UserLeaveRequestsTable = ({ userId }: UserLeaveRequestsTableProps) => {
     }
   };
 
+  const handleExportLeaveRequests = () => {
+    const headers = ['Date demande', 'Date de début', 'Date de fin', 'Jours pris'];
+    const data = leaveRequests.map(request => [
+      formatDate(request.date_demande),
+      formatDate(request.date_debut),
+      formatDate(request.date_fin),
+      request.jours_pris || 0
+    ]);
+    
+    const csvContent = [
+      headers.join(','),
+      ...data.map(row => row.map(cell => 
+        typeof cell === 'string' && (cell.includes(',') || cell.includes('"')) ? `"${cell.replace(/"/g, '""')}"` : cell
+      ).join(','))
+    ].join('\n');
+    
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.setAttribute('href', url);
+    link.setAttribute('download', `conges_historique_${userId}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Calendar className="h-5 w-5" />
-          Historique des Demandes de Congés
-        </CardTitle>
+        <div className="flex items-center justify-between">
+          <CardTitle className="flex items-center gap-2">
+            <Calendar className="h-5 w-5" />
+            Historique des Demandes de Congés
+          </CardTitle>
+          <Button
+            onClick={handleExportLeaveRequests}
+            variant="outline"
+            size="sm"
+            disabled={leaveRequests.length === 0}
+            className="gap-2"
+          >
+            <Download className="h-4 w-4" />
+            Exporter en CSV
+          </Button>
+        </div>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
