@@ -21,6 +21,10 @@ interface EvaluationStatsData {
 interface EvaluationHistoryItem {
   id: number;
   mission: string;
+  client: string;
+  heures: number;
+  point_fort: string;
+  axe_amelioration: string;
   date_auto_eval: string;
   date_eval: string;
   date_validation: string;
@@ -72,9 +76,13 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
   };
 
   const handleExportEvaluations = () => {
-    const headers = ['Mission', 'Date Auto-Eval', 'Date Eval', 'Date Valid.', 'Évaluateur', 'Approbateur', 'Note Auto-Eval', 'Note Eval'];
+    const headers = ['Mission', 'Client', 'Heures', 'Points forts', 'Axes d\'amélioration', 'Date Auto-Eval', 'Date Eval', 'Date Valid.', 'Évaluateur', 'Approbateur', 'Note Auto-Eval', 'Note Eval'];
     const data = evaluationHistory.map(evaluation => [
       evaluation.mission || 'N/A',
+      evaluation.client || 'N/A',
+      evaluation.heures != null ? evaluation.heures : 'N/A',
+      evaluation.point_fort || 'N/A',
+      evaluation.axe_amelioration || 'N/A',
       evaluation.date_auto_eval || 'N/A',
       evaluation.date_eval || 'N/A',
       evaluation.date_validation || 'N/A',
@@ -240,6 +248,10 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
               <TableHeader className="bg-gray-50">
                 <TableRow>
                   <TableHead className="font-semibold">Mission</TableHead>
+                  <TableHead className="font-semibold">Client</TableHead>
+                  <TableHead className="font-semibold">Heures</TableHead>
+                  <TableHead className="font-semibold">Points forts</TableHead>
+                  <TableHead className="font-semibold">Axes d'amélioration</TableHead>
                   <TableHead className="font-semibold">Date Auto-Eval</TableHead>
                   <TableHead className="font-semibold">Date Eval</TableHead>
                   <TableHead className="font-semibold">Date Valid.</TableHead>
@@ -254,6 +266,10 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
                 {evaluationHistory.map((evaluation, index) => (
                   <TableRow key={index} className="hover:bg-gray-50 transition-colors">
                     <TableCell className="font-medium">{evaluation.mission}</TableCell>
+                    <TableCell>{evaluation.client}</TableCell>
+                    <TableCell>{evaluation.heures}</TableCell>
+                    <TableCell className="max-w-xs truncate" title={evaluation.point_fort}>{evaluation.point_fort}</TableCell>
+                    <TableCell className="max-w-xs truncate" title={evaluation.axe_amelioration}>{evaluation.axe_amelioration}</TableCell>
                     <TableCell>{evaluation.date_auto_eval}</TableCell>
                     <TableCell>{evaluation.date_eval}</TableCell>
                     <TableCell>{evaluation.date_validation}</TableCell>
