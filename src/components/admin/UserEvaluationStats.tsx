@@ -93,10 +93,10 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
     ]);
     
     const csvContent = [
-      headers.join(','),
+      headers.join(';'),
       ...data.map(row => row.map(cell => 
-        typeof cell === 'string' && (cell.includes(',') || cell.includes('"')) ? `"${cell.replace(/"/g, '""')}"` : cell
-      ).join(','))
+        typeof cell === 'string' && (cell.includes(';') || cell.includes('"')) ? `"${cell.replace(/"/g, '""')}"` : cell
+      ).join(';'))
     ].join('\n');
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -247,40 +247,40 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
             <Table>
               <TableHeader className="bg-gray-50">
                 <TableRow>
-                  <TableHead className="font-semibold">Mission</TableHead>
-                  <TableHead className="font-semibold">Client</TableHead>
-                  <TableHead className="font-semibold">Heures</TableHead>
-                  <TableHead className="font-semibold">Note Auto-Eval</TableHead>
-                  <TableHead className="font-semibold">Note Eval</TableHead>
-                  <TableHead className="font-semibold">Évaluateur</TableHead>
-                  <TableHead className="font-semibold">Approbateur</TableHead>
-                  <TableHead className="font-semibold">Points forts</TableHead>
-                  <TableHead className="font-semibold">Axes d'amélioration</TableHead>
-                  <TableHead className="font-semibold">Date Auto-Eval</TableHead>
-                  <TableHead className="font-semibold">Date Eval</TableHead>
-                  <TableHead className="font-semibold">Date Valid.</TableHead>
-                  <TableHead className="font-semibold text-center">Actions</TableHead>
+                  <TableHead className="font-semibold text-xs">Mission</TableHead>
+                  <TableHead className="font-semibold text-xs">Client</TableHead>
+                  <TableHead className="font-semibold text-xs">Heures</TableHead>
+                  <TableHead className="font-semibold text-xs">Note Auto-Eval</TableHead>
+                  <TableHead className="font-semibold text-xs">Note Eval</TableHead>
+                  <TableHead className="font-semibold text-xs">Évaluateur</TableHead>
+                  <TableHead className="font-semibold text-xs">Approbateur</TableHead>
+                  <TableHead className="font-semibold text-xs">Points forts</TableHead>
+                  <TableHead className="font-semibold text-xs">Axes d'amélioration</TableHead>
+                  <TableHead className="font-semibold text-xs">Date Auto-Eval</TableHead>
+                  <TableHead className="font-semibold text-xs">Date Eval</TableHead>
+                  <TableHead className="font-semibold text-xs">Date Valid.</TableHead>
+                  <TableHead className="font-semibold text-xs text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {evaluationHistory.map((evaluation, index) => (
                   <TableRow key={index} className="hover:bg-gray-50 transition-colors">
-                    <TableCell className="font-medium">{evaluation.mission}</TableCell>
-                    <TableCell>{evaluation.client}</TableCell>
-                    <TableCell>{evaluation.heures}</TableCell>
-                    <TableCell>
+                    <TableCell className="font-medium text-xs">{evaluation.mission}</TableCell>
+                    <TableCell className="text-xs">{evaluation.client}</TableCell>
+                    <TableCell className="text-xs">{evaluation.heures}</TableCell>
+                    <TableCell className="text-xs">
                       <span className="font-semibold">{evaluation.note_auto_eval}/5</span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-xs">
                       <span className="font-semibold">{evaluation.note_eval}/5</span>
                     </TableCell>
-                    <TableCell>{evaluation.evaluateur}</TableCell>
-                    <TableCell>{evaluation.approbateur}</TableCell>
-                    <TableCell className="max-w-xs truncate" title={evaluation.point_fort}>{evaluation.point_fort}</TableCell>
-                    <TableCell className="max-w-xs truncate" title={evaluation.axe_amelioration}>{evaluation.axe_amelioration}</TableCell>
-                    <TableCell>{evaluation.date_auto_eval}</TableCell>
-                    <TableCell>{evaluation.date_eval}</TableCell>
-                    <TableCell>{evaluation.date_validation}</TableCell>
+                    <TableCell className="text-xs">{evaluation.evaluateur}</TableCell>
+                    <TableCell className="text-xs">{evaluation.approbateur}</TableCell>
+                    <TableCell className="max-w-xs truncate text-xs" title={evaluation.point_fort}>{evaluation.point_fort}</TableCell>
+                    <TableCell className="max-w-xs truncate text-xs" title={evaluation.axe_amelioration}>{evaluation.axe_amelioration}</TableCell>
+                    <TableCell className="text-xs">{evaluation.date_auto_eval}</TableCell>
+                    <TableCell className="text-xs">{evaluation.date_eval}</TableCell>
+                    <TableCell className="text-xs">{evaluation.date_validation}</TableCell>
                     <TableCell className="text-center">
                       <Button 
                         variant="ghost" 
