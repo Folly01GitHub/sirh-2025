@@ -76,20 +76,20 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
   };
 
   const handleExportEvaluations = () => {
-    const headers = ['Mission', 'Client', 'Heures', 'Points forts', 'Axes d\'amélioration', 'Date Auto-Eval', 'Date Eval', 'Date Valid.', 'Évaluateur', 'Approbateur', 'Note Auto-Eval', 'Note Eval'];
+    const headers = ['Mission', 'Client', 'Heures', 'Note Auto-Eval', 'Note Eval', 'Évaluateur', 'Approbateur', 'Points forts', 'Axes d\'amélioration', 'Date Auto-Eval', 'Date Eval', 'Date Valid.'];
     const data = evaluationHistory.map(evaluation => [
       evaluation.mission || 'N/A',
       evaluation.client || 'N/A',
       evaluation.heures != null ? evaluation.heures : 'N/A',
+      evaluation.note_auto_eval != null ? `${evaluation.note_auto_eval}/5` : 'N/A',
+      evaluation.note_eval != null ? `${evaluation.note_eval}/5` : 'N/A',
+      evaluation.evaluateur || 'N/A',
+      evaluation.approbateur || 'N/A',
       evaluation.point_fort || 'N/A',
       evaluation.axe_amelioration || 'N/A',
       evaluation.date_auto_eval || 'N/A',
       evaluation.date_eval || 'N/A',
-      evaluation.date_validation || 'N/A',
-      evaluation.evaluateur || 'N/A',
-      evaluation.approbateur || 'N/A',
-      evaluation.note_auto_eval != null ? `${evaluation.note_auto_eval}/5` : 'N/A',
-      evaluation.note_eval != null ? `${evaluation.note_eval}/5` : 'N/A'
+      evaluation.date_validation || 'N/A'
     ]);
     
     const csvContent = [
@@ -250,15 +250,15 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
                   <TableHead className="font-semibold">Mission</TableHead>
                   <TableHead className="font-semibold">Client</TableHead>
                   <TableHead className="font-semibold">Heures</TableHead>
+                  <TableHead className="font-semibold">Note Auto-Eval</TableHead>
+                  <TableHead className="font-semibold">Note Eval</TableHead>
+                  <TableHead className="font-semibold">Évaluateur</TableHead>
+                  <TableHead className="font-semibold">Approbateur</TableHead>
                   <TableHead className="font-semibold">Points forts</TableHead>
                   <TableHead className="font-semibold">Axes d'amélioration</TableHead>
                   <TableHead className="font-semibold">Date Auto-Eval</TableHead>
                   <TableHead className="font-semibold">Date Eval</TableHead>
                   <TableHead className="font-semibold">Date Valid.</TableHead>
-                  <TableHead className="font-semibold">Évaluateur</TableHead>
-                  <TableHead className="font-semibold">Approbateur</TableHead>
-                  <TableHead className="font-semibold">Note Auto-Eval</TableHead>
-                  <TableHead className="font-semibold">Note Eval</TableHead>
                   <TableHead className="font-semibold text-center">Actions</TableHead>
                 </TableRow>
               </TableHeader>
@@ -268,19 +268,19 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
                     <TableCell className="font-medium">{evaluation.mission}</TableCell>
                     <TableCell>{evaluation.client}</TableCell>
                     <TableCell>{evaluation.heures}</TableCell>
-                    <TableCell className="max-w-xs truncate" title={evaluation.point_fort}>{evaluation.point_fort}</TableCell>
-                    <TableCell className="max-w-xs truncate" title={evaluation.axe_amelioration}>{evaluation.axe_amelioration}</TableCell>
-                    <TableCell>{evaluation.date_auto_eval}</TableCell>
-                    <TableCell>{evaluation.date_eval}</TableCell>
-                    <TableCell>{evaluation.date_validation}</TableCell>
-                    <TableCell>{evaluation.evaluateur}</TableCell>
-                    <TableCell>{evaluation.approbateur}</TableCell>
                     <TableCell>
                       <span className="font-semibold">{evaluation.note_auto_eval}/5</span>
                     </TableCell>
                     <TableCell>
                       <span className="font-semibold">{evaluation.note_eval}/5</span>
                     </TableCell>
+                    <TableCell>{evaluation.evaluateur}</TableCell>
+                    <TableCell>{evaluation.approbateur}</TableCell>
+                    <TableCell className="max-w-xs truncate" title={evaluation.point_fort}>{evaluation.point_fort}</TableCell>
+                    <TableCell className="max-w-xs truncate" title={evaluation.axe_amelioration}>{evaluation.axe_amelioration}</TableCell>
+                    <TableCell>{evaluation.date_auto_eval}</TableCell>
+                    <TableCell>{evaluation.date_eval}</TableCell>
+                    <TableCell>{evaluation.date_validation}</TableCell>
                     <TableCell className="text-center">
                       <Button 
                         variant="ghost" 
