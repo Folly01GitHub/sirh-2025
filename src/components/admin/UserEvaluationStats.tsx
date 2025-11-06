@@ -93,10 +93,8 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
     ]);
     
     const csvContent = [
-      headers.join(';'),
-      ...data.map(row => row.map(cell => 
-        typeof cell === 'string' && (cell.includes(';') || cell.includes('"')) ? `"${cell.replace(/"/g, '""')}"` : cell
-      ).join(';'))
+      headers.map(h => `'${h}'`).join(';'),
+      ...data.map(row => row.map(cell => `'${cell}'`).join(';'))
     ].join('\n');
     
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
