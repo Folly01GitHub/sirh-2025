@@ -3,7 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableHeader, TableBody, TableHead, TableRow, TableCell } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { CheckCircle, Clock, BarChart3, Star, Download } from 'lucide-react';
+import { CheckCircle, Clock, BarChart3, Star, Download, RotateCcw } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useNavigate } from 'react-router-dom';
 import apiClient from '@/utils/apiClient';
@@ -36,6 +37,7 @@ interface EvaluationHistoryItem {
 
 const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => {
   const navigate = useNavigate();
+  const { toast } = useToast();
   const [evaluationStats, setEvaluationStats] = useState<EvaluationStatsData | null>(null);
   const [evaluationHistory, setEvaluationHistory] = useState<EvaluationHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -73,6 +75,29 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
 
   const handleViewEvaluationDetail = (evaluationId: number) => {
     navigate(`/admin/evaluation-view?id=${evaluationId}&userId=${userId}`);
+  };
+
+  const handleRevertToDraft = async (evaluationId: number) => {
+    try {
+      await apiClient.post(`/admin-retour-brouillon/${evaluationId}`);
+      toast({
+        title: "Évaluation remise en brouillon",
+        description: "L'évaluation a été remise au statut brouillon avec succès.",
+      });
+      // Refresh the data
+      const statsResponse = await apiClient.get(`/admin/evaluations/stats?user_id=${userId}`);
+      setEvaluationStats(statsResponse.data);
+      const historyResponse = await apiClient.get(`/admin/evaluations/synthese?user_id=${userId}`);
+      const evaluations = historyResponse.data?.evaluations || [];
+      setEvaluationHistory(Array.isArray(evaluations) ? evaluations : []);
+    } catch (err) {
+      console.error('Error reverting evaluation to draft:', err);
+      toast({
+        title: "Erreur",
+        description: "Impossible de remettre l'évaluation en brouillon.",
+        variant: "destructive",
+      });
+    }
   };
 
   const handleExportEvaluations = () => {
@@ -280,14 +305,24 @@ const UserEvaluationStats: React.FC<UserEvaluationStatsProps> = ({ userId }) => 
                     <TableCell className="text-xs">{evaluation.date_eval}</TableCell>
                     <TableCell className="text-xs">{evaluation.date_validation}</TableCell>
                     <TableCell className="text-center">
-                      <Button 
-                        variant="ghost" 
-                        size="icon" 
-                        title="Voir le détail"
-                        onClick={() => handleViewEvaluationDetail(evaluation.id)}
-                      >
-                        <BarChart3 className="h-4 w-4" />
-                      </Button>
+                      <div className="flex items-center justify-center gap-1">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          title="Voir le détail"
+                          onClick={() => handleViewEvaluationDetail(evaluation.id)}
+                        >
+                          <BarChart3 className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          title="Remettre en brouillon"
+                          onClick={() => handleRevertToDraft(evaluation.id)}
+                        >
+                          <RotateCcw className="h-4 w-4" />
+                        </Button>
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
